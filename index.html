@@ -4,6 +4,23 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#16262b">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="차계부">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<script>
+(function(){
+  var base=location.origin+location.pathname.replace(/[^\/]*$/,'');
+  var m={name:'차계부',short_name:'차계부',lang:'ko',start_url:base,scope:base,display:'standalone',
+    background_color:'#16262b',theme_color:'#16262b',
+    icons:[{src:base+'icon.svg',sizes:'any',type:'image/svg+xml',purpose:'any'},
+           {src:base+'icon.svg',sizes:'any',type:'image/svg+xml',purpose:'maskable'}]};
+  var l=document.createElement('link');l.rel='manifest';
+  l.href=URL.createObjectURL(new Blob([JSON.stringify(m)],{type:'application/manifest+json'}));
+  document.head.appendChild(l);
+})();
+</script>
 <title>차계부</title>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <style>
@@ -194,7 +211,7 @@ async function load(){
       date:String(r[0]).trim().slice(0,8),item:(r[1]||'').trim(),odo:num(r[2]),amt:num(r[3]),lit:num(r[4]),note:r[5]||''
     }));
     render();
-  }catch(e){if(e.message!=='expired')msg($('#gateMsg'),'err','시트를 불러오지 못했습니다. '+e.message);if(e.message!=='expired')showGate('시트를 불러오지 못했습니다. '+e.message)}
+  }catch(e){if(e.message!=='expired')showGate('시트를 불러오지 못했습니다. '+e.message)}
 }
 
 function render(){
