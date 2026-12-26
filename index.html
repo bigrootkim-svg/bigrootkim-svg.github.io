@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#16262b">
+<title>차계부</title>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<style>
+:root{
+  --paper:#eceee7; --card:#f8f9f4; --ink:#16262b; --mute:#66757a; --line:#d3d8cf;
+  --amber:#d99a00; --lamp:#c8452d; --pine:#2f6b5a; --night:#16262b;
+}
+*{box-sizing:border-box;margin:0}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--paper);color:var(--ink);font-family:"Pretendard","Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",system-ui,sans-serif;line-height:1.5;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+button,input,select{font:inherit;color:inherit}
+header{background:var(--night);color:#f1efe4;padding:calc(18px + env(safe-area-inset-top)) 20px 22px}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:12px}
+h1{font-size:20px;font-weight:800;letter-spacing:-.02em}
+.who{font-size:12px;color:#9fb1b4}
+.hero{margin-top:18px}
+.hero small{display:block;color:#9fb1b4;font-size:13px}
+.hero b{font-size:40px;font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.hero b span{font-size:18px;font-weight:600;margin-left:3px;color:#9fb1b4}
+.gauge{margin-top:12px;display:flex;height:10px;border-radius:5px;overflow:hidden;background:#2a3d43}
+.gauge i{display:block;height:100%}
+.legend{margin-top:10px;display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:#c4d0d1}
+.legend em{font-style:normal;display:inline-flex;align-items:center;gap:5px}
+.legend em::before{content:"";width:8px;height:8px;border-radius:2px;background:var(--c)}
+main{max-width:640px;margin:0 auto;padding:18px 16px}
+section{display:none}
+section.on{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:14px}
+.card h2{font-size:15px;font-weight:700;margin-bottom:12px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px}
+.stat small{color:var(--mute);font-size:12px}
+.stat b{display:block;font-size:22px;font-weight:800;margin-top:2px;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.stat span{font-size:12px;color:var(--mute)}
+.row{display:grid;grid-template-columns:62px 1fr auto;gap:8px;align-items:center;padding:9px 0;border-top:1px solid var(--line);font-size:14px}
+.row:first-of-type{border-top:0}
+.row .m{color:var(--mute);font-variant-numeric:tabular-nums}
+.row .v{font-variant-numeric:tabular-nums;font-weight:600}
+.track{height:8px;background:var(--line);border-radius:4px;overflow:hidden}
+.track i{display:block;height:100%;background:var(--pine);border-radius:4px}
+.track.hot i{background:var(--amber)}
+.list{list-style:none;padding:0}
+.list li{display:grid;grid-template-columns:auto 1fr auto;gap:2px 12px;padding:11px 0;border-top:1px solid var(--line)}
+.list li:first-child{border-top:0}
+.chip{grid-row:span 2;align-self:center;min-width:46px;text-align:center;font-size:12px;font-weight:700;padding:4px 8px;border-radius:6px;background:var(--c);color:#fff}
+.list .d{color:var(--mute);font-size:12px}
+.list .n{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.list .a{font-weight:700;font-variant-numeric:tabular-nums;text-align:right}
+.list .l{font-size:12px;color:var(--mute);text-align:right}
+label{display:block;font-size:13px;font-weight:600;margin:14px 0 6px}
+input,select{width:100%;padding:12px;border:1px solid var(--line);border-radius:8px;background:#fff;font-size:16px}
+input:focus,select:focus,button:focus-visible{outline:2px solid var(--amber);outline-offset:1px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.types{display:flex;flex-wrap:wrap;gap:8px}
+.types button{padding:9px 14px;border:1px solid var(--line);border-radius:20px;background:#fff;font-size:14px;cursor:pointer}
+.types button.on{background:var(--night);color:#fff;border-color:var(--night)}
+.primary{width:100%;margin-top:20px;padding:15px;border:0;border-radius:10px;background:var(--amber);color:#1b1500;font-weight:800;font-size:16px;cursor:pointer}
+.primary:disabled{opacity:.5}
+.ghost{padding:8px 14px;border:1px solid #3b5158;border-radius:8px;background:transparent;color:#f1efe4;font-size:13px;cursor:pointer}
+.hint{font-size:12px;color:var(--mute);margin-top:6px}
+.msg{margin:12px 0 0;padding:11px 13px;border-radius:8px;font-size:14px;display:none}
+.msg.ok{display:block;background:#dcebe4;color:#1c4a3d}
+.msg.err{display:block;background:#f6dcd6;color:#7d2615}
+.gate{text-align:center;padding:48px 24px}
+.gate h2{font-size:22px;margin-bottom:8px}
+.gate p{color:var(--mute);margin-bottom:22px}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--night);display:grid;grid-template-columns:repeat(3,1fr);padding-bottom:env(safe-area-inset-bottom)}
+nav button{background:none;border:0;color:#8fa2a5;padding:15px 0;font-size:14px;font-weight:600;cursor:pointer}
+nav button.on{color:#fff;box-shadow:inset 0 3px 0 var(--amber)}
+.hide{display:none!important}
+@media (prefers-reduced-motion:no-preference){.track i,.gauge i{transition:width .5s}}
+</style>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <h1>차계부</h1>
+    <div><span class="who" id="who"></span> <button class="ghost hide" id="reload">새로고침</button></div>
+  </div>
+  <div class="hero hide" id="hero">
+    <small>이번 달 지출</small>
+    <b id="heroAmt">0<span>원</span></b>
+    <div class="gauge" id="gauge"></div>
+    <div class="legend" id="legend"></div>
+  </div>
+</header>
+
+<main>
+  <div class="card gate" id="gate">
+    <h2>구글 계정으로 시작</h2>
+    <p>구글시트 차계부를 불러옵니다.<br>로그인한 계정의 시트에만 접근합니다.</p>
+    <button class="primary" id="login">구글로 로그인</button>
+    <div class="msg" id="gateMsg"></div>
+  </div>
+
+  <section id="tab-home">
+    <div class="stats" id="stats"></div>
+    <div class="card"><h2>월별 지출</h2><div id="months"></div></div>
+    <div class="card"><h2>항목별 지출</h2><div id="cats"></div></div>
+  </section>
+
+  <section id="tab-add">
+    <div class="card">
+      <h2>새 기록</h2>
+      <div class="types" id="types"></div>
+      <label for="date">날짜</label>
+      <input id="date" type="date">
+      <label for="amt">금액(원)</label>
+      <input id="amt" type="number" inputmode="numeric" placeholder="100000">
+      <div id="fuelBox" class="two">
+        <div><label for="lit">주유량(L)</label><input id="lit" type="number" inputmode="decimal" step="0.01" placeholder="55.43"></div>
+        <div><label for="unit">리터당 가격</label><input id="unit" disabled placeholder="자동 계산"></div>
+      </div>
+      <label for="odo">총주행거리(km), 알면 입력</label>
+      <input id="odo" type="number" inputmode="numeric" placeholder="130809">
+      <label for="note">메모</label>
+      <input id="note" type="text" placeholder="예: 방향지시등 교체">
+      <button class="primary" id="save">시트에 저장</button>
+      <div class="msg" id="addMsg"></div>
+    </div>
+  </section>
+
+  <section id="tab-log">
+    <div class="card"><h2>최근 기록</h2><ul class="list" id="log"></ul></div>
+  </section>
+</main>
+
+<nav class="hide" id="nav">
+  <button data-t="home" class="on">요약</button>
+  <button data-t="add">입력</button>
+  <button data-t="log">내역</button>
+</nav>
+
+<script>
+const CLIENT_ID='405644623117-fq29oka5ku1as2uc67k8upgonb36bkoh.apps.googleusercontent.com';
+const SHEET_ID='1yvBd9WkApvZS182TZnXDuWBFjjqRE8qKgJFflVUCf-E';
+const TAB='세부지출';
+const SCOPE='https://www.googleapis.com/auth/spreadsheets';
+const TYPES=['연료','소모품','수리','세차','보험','할부금','기타'];
+const COLORS={'차구입대금':'#16262b','할부금':'#2f6b5a','연료':'#d99a00','보험':'#4a7f99','등록/면허':'#8a7a5a','소모품':'#c8452d','수리':'#a0526b','세차':'#6a9aa8','기타':'#7b8a8d'};
+const $=s=>document.querySelector(s);
+const won=n=>Math.round(n).toLocaleString('ko-KR');
+const num=s=>parseFloat(String(s==null?'':s).replace(/[^0-9.\-]/g,''))||0;
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let token=null,client=null,rows=[],type='연료';
+
+function ymd(d){const p=n=>String(n).padStart(2,'0');return String(d.getFullYear()).slice(2)+'/'+p(d.getMonth()+1)+'/'+p(d.getDate())}
+function isoToday(){const d=new Date();const p=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())}
+function isoToYmd(v){return v.slice(2,4)+'/'+v.slice(5,7)+'/'+v.slice(8,10)}
+
+function msg(el,kind,text){el.className='msg '+kind;el.textContent=text}
+function clearMsg(el){el.className='msg';el.textContent=''}
+
+function initAuth(){
+  if(!window.google||!google.accounts){setTimeout(initAuth,200);return}
+  client=google.accounts.oauth2.initTokenClient({
+    client_id:CLIENT_ID,scope:SCOPE,
+    callback:r=>{
+      if(r.error){msg($('#gateMsg'),'err','로그인에 실패했습니다: '+r.error);return}
+      token=r.access_token;enter();
+    }
+  });
+}
+$('#login').onclick=()=>{clearMsg($('#gateMsg'));client&&client.requestAccessToken()};
+$('#reload').onclick=()=>load();
+
+async function api(path,opt){
+  const r=await fetch('https://sheets.googleapis.com/v4/spreadsheets/'+SHEET_ID+path,Object.assign({headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'}},opt));
+  if(r.status===401){token=null;showGate('로그인이 만료되었습니다. 다시 로그인해 주세요.');throw new Error('expired')}
+  if(!r.ok){const t=await r.text();throw new Error(t.slice(0,200))}
+  return r.json();
+}
+function showGate(text){
+  $('#gate').classList.remove('hide');$('#nav').classList.add('hide');$('#hero').classList.add('hide');$('#reload').classList.add('hide');
+  document.querySelectorAll('section').forEach(s=>s.classList.remove('on'));
+  if(text)msg($('#gateMsg'),'err',text);
+}
+async function enter(){
+  $('#gate').classList.add('hide');$('#nav').classList.remove('hide');$('#reload').classList.remove('hide');
+  show('home');
+  await load();
+}
+async function load(){
+  try{
+    const d=await api('/values/'+encodeURIComponent(TAB+'!C4:H')+'?valueRenderOption=FORMATTED_VALUE');
+    const v=(d.values||[]).slice(1);
+    rows=v.filter(r=>r[0]&&/^\d\d\/\d\d\/\d\d/.test(String(r[0]).trim())).map(r=>({
+      date:String(r[0]).trim().slice(0,8),item:(r[1]||'').trim(),odo:num(r[2]),amt:num(r[3]),lit:num(r[4]),note:r[5]||''
+    }));
+    render();
+  }catch(e){if(e.message!=='expired')msg($('#gateMsg'),'err','시트를 불러오지 못했습니다. '+e.message);if(e.message!=='expired')showGate('시트를 불러오지 못했습니다. '+e.message)}
+}
+
+function render(){
+  const now=ymd(new Date()).slice(0,5);
+  const monthRows=rows.filter(r=>r.date.slice(0,5)===now);
+  const monthSum=monthRows.reduce((a,r)=>a+r.amt,0);
+  $('#heroAmt').innerHTML=won(monthSum)+'<span>원</span>';
+  $('#hero').classList.remove('hide');
+  const byCatM={};monthRows.forEach(r=>byCatM[r.item]=(byCatM[r.item]||0)+r.amt);
+  const entries=Object.entries(byCatM).sort((a,b)=>b[1]-a[1]);
+  $('#gauge').innerHTML=entries.map(([k,v])=>'<i style="width:'+(v/(monthSum||1)*100)+'%;background:'+(COLORS[k]||'#7b8a8d')+'"></i>').join('');
+  $('#legend').innerHTML=entries.length?entries.map(([k,v])=>'<em style="--c:'+(COLORS[k]||'#7b8a8d')+'">'+esc(k)+' '+won(v)+'</em>').join(''):'<em style="--c:#2a3d43">이번 달 기록이 아직 없습니다</em>';
+
+  const total=rows.reduce((a,r)=>a+r.amt,0);
+  const fuelAmt=rows.filter(r=>r.item==='연료').reduce((a,r)=>a+r.amt,0);
+  const odoRows=rows.filter(r=>r.odo>0).sort((a,b)=>a.date<b.date?-1:1);
+  let dist=0,eff=0,perKm=0;
+  if(odoRows.length>1){
+    const d0=odoRows[0].date,d1=odoRows[odoRows.length-1].date;
+    dist=Math.max(...odoRows.map(r=>r.odo))-Math.min(...odoRows.map(r=>r.odo));
+    const lit=rows.filter(r=>r.item==='연료'&&r.date>d0&&r.date<=d1).reduce((a,r)=>a+r.lit,0);
+    eff=lit?dist/lit:0;
+    const run=rows.filter(r=>r.date>d0&&r.date<=d1&&r.item!=='차구입대금'&&r.item!=='등록/면허').reduce((a,r)=>a+r.amt,0);
+    perKm=dist?run/dist:0;
+  }
+  const last=rows.filter(r=>r.item==='연료'&&r.lit>0).slice(-1)[0];
+  $('#stats').innerHTML=
+    stat('누적 지출',won(total)+'원','기록 '+rows.length+'건')+
+    stat('연료비',won(fuelAmt)+'원','전체의 '+Math.round(fuelAmt/(total||1)*100)+'%')+
+    stat('연비(추정)',eff?eff.toFixed(1)+' km/L':'-','주행 '+won(dist)+' km')+
+    stat('km당 운행비',perKm?won(perKm)+'원':'-','구입·등록비 제외')+
+    (last?stat('마지막 주유',won(last.amt)+'원',last.date+' · '+last.lit+'L · 리터당 '+won(last.amt/last.lit)+'원'):'');
+
+  const months={};rows.forEach(r=>{const k=r.date.slice(0,5);months[k]=(months[k]||0)+r.amt});
+  const ks=Object.keys(months).sort().slice(-12).reverse();
+  const mx=Math.max(...ks.map(k=>months[k]).filter(v=>v<2000000),1);
+  $('#months').innerHTML=ks.map(k=>{const v=months[k];const big=v>=2000000;return '<div class="row"><span class="m">'+k+'</span><div class="track '+(big?'hot':'')+'"><i style="width:'+Math.min(100,v/mx*100)+'%"></i></div><span class="v">'+won(v)+'</span></div>'}).join('');
+
+  const cats={};rows.forEach(r=>cats[r.item]=(cats[r.item]||0)+r.amt);
+  const ce=Object.entries(cats).sort((a,b)=>b[1]-a[1]);
+  const cm=ce.length?ce[0][1]:1;
+  $('#cats').innerHTML=ce.map(([k,v])=>'<div class="row"><span class="m">'+esc(k)+'</span><div class="track"><i style="width:'+(v/cm*100)+'%;background:'+(COLORS[k]||'#7b8a8d')+'"></i></div><span class="v">'+won(v)+'</span></div>').join('');
+
+  $('#log').innerHTML=rows.slice(-30).reverse().map(r=>'<li><span class="chip" style="--c:'+(COLORS[r.item]||'#7b8a8d')+'">'+esc(r.item)+'</span><span class="n">'+esc(r.note||(r.lit?r.lit+'L 주유':'-'))+'</span><span class="a">'+won(r.amt)+'</span><span class="d">'+r.date+(r.odo?' · '+won(r.odo)+'km':'')+'</span><span class="l">'+(r.lit&&r.amt?'리터당 '+won(r.amt/r.lit)+'원':'')+'</span></li>').join('');
+}
+function stat(a,b,c){return '<div class="stat"><small>'+a+'</small><b>'+b+'</b><span>'+c+'</span></div>'}
+
+function show(t){
+  document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id==='tab-'+t));
+  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
+  window.scrollTo(0,0);
+}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>show(b.dataset.t));
+
+function drawTypes(){
+  $('#types').innerHTML=TYPES.map(t=>'<button type="button" class="'+(t===type?'on':'')+'" data-k="'+t+'">'+t+'</button>').join('');
+  $('#types').querySelectorAll('button').forEach(b=>b.onclick=()=>{type=b.dataset.k;drawTypes()});
+  $('#fuelBox').classList.toggle('hide',type!=='연료');
+}
+function unit(){const a=num($('#amt').value),l=num($('#lit').value);$('#unit').value=a&&l?won(a/l)+'원':''}
+$('#amt').oninput=unit;$('#lit').oninput=unit;
+
+$('#save').onclick=async()=>{
+  const m=$('#addMsg');clearMsg(m);
+  const amt=num($('#amt').value),date=$('#date').value;
+  if(!date){msg(m,'err','날짜를 입력해 주세요.');return}
+  if(!amt){msg(m,'err','금액을 입력해 주세요.');return}
+  const lit=num($('#lit').value);
+  if(type==='연료'&&!lit){msg(m,'err','주유량을 입력해 주세요.');return}
+  const odo=num($('#odo').value);
+  const row=["'"+isoToYmd(date),type,odo||'',amt,type==='연료'?lit.toFixed(2)+'L':'',$('#note').value.trim()];
+  $('#save').disabled=true;
+  try{
+    await api('/values/'+encodeURIComponent(TAB+'!C4:H')+':append?valueInputOption=USER_ENTERED&insertDataOption=INSERT_ROWS',{method:'POST',body:JSON.stringify({values:[row]})});
+    msg(m,'ok','저장했습니다: '+type+' '+won(amt)+'원');
+    ['amt','lit','unit','odo','note'].forEach(i=>$('#'+i).value='');
+    await load();
+  }catch(e){if(e.message!=='expired')msg(m,'err','저장하지 못했습니다. '+e.message)}
+  $('#save').disabled=false;
+};
+
+$('#date').value=isoToday();
+drawTypes();
+initAuth();
+</script>
+</body>
+</html>
